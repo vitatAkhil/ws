@@ -292,7 +292,18 @@ describe('createWebSocketStream', () => {
     it("does not suppress the throwing behavior of 'error' events", (done) => {
       const wss = new WebSocket.Server({ port: 0 }, () => {
         const ws = new WebSocket(`ws://localhost:${wss.address().port}`);
-        createWebSocketStream(ws);
+        const duplex = createWebSocketStream(ws);
+        
+        duplex.on('error', (err) => {
+          assert.ok(err instanceof Error);
+          assert.strictEqual(
+            err.message,
+            'Invalid WebSocket frame: invalid opcode 5'
+          );
+          
+          // Call done to signal test completion
+          wss.close(done);
+        });
       });
 
       wss.on('connection', (ws) => {
@@ -315,6 +326,7 @@ describe('createWebSocketStream', () => {
         );
 
         process.on('uncaughtException', listener);
+        // Call done to signal test completion
         wss.close(done);
       });
     });
