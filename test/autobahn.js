@@ -30,7 +30,7 @@ function nextTest() {
 
 const ws = new WebSocket('ws://localhost:9001/getCaseCount');
 ws.on('message', (data) => {
-  testCount = parseInt(data);
+  testCount = Number.parseInt(data);
 });
 ws.on('close', () => {
   if (testCount > 0) {
