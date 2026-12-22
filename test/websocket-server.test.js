@@ -1455,7 +1455,10 @@ describe('WebSocketServer', () => {
         assert.ok(request instanceof http.IncomingMessage);
         assert.strictEqual(request.url, '/?foo=bar');
 
-        wss.on('connection', () => wss.close(done));
+        wss.on('connection', (ws) => {
+          assert.ok(ws);
+          wss.close(done);
+        });
       });
     });
   });
